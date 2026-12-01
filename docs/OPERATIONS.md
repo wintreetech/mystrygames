@@ -4,19 +4,13 @@
 
 ### Free test Blueprint
 
-1. Commit `render.free.yaml` to your Git repository and push the deployment branch.
-2. In Render, choose **New → Blueprint**, connect the repository, and select that branch. Enter `render.free.yaml` in **Blueprint Path**. [Render Blueprint guide](https://render.com/docs/infrastructure-as-code)
+1. Push your project to a Git repository Render can access. Keep `render.yaml` at the repository root.
+2. In Render, choose **New → Blueprint**, connect the repository, and select that branch. Use the default **Blueprint Path**, `render.yaml`. [Render Blueprint guide](https://render.com/docs/infrastructure-as-code)
 3. Confirm the review lists the Free plan for `mysteryvault-test`, `mysteryvault-test-db`, and `mysteryvault-test-limits`, then apply the Blueprint. The build installs dependencies, migrates PostgreSQL, and loads the case catalog. Render generates the session secret and connects both datastores over its private network.
-4. When the web service is live, open its Render URL and try **Play a free case**. Add an email provider if you want to test account verification. Live checkout is disabled in this Blueprint.
+4. When the web service is live, open its Render URL and try **Play a free case**. Live checkout is disabled in this Blueprint.
+5. To test account verification, password resets and starter credits, set `EMAIL_PROVIDER=resend`, `EMAIL_API_KEY` and a verified `EMAIL_FROM` in the service’s **Environment** panel. To create the first admin, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` of at least 12 characters, redeploy, confirm sign-in and remove the two seed variables.
 
 Each Render workspace can have one active Free Postgres database and one Free Key Value instance. If you already created those resources, use their internal URLs with the manual setup below. Free Postgres expires after 30 days. [Render free plan limits](https://render.com/docs/free)
-
-### Paid Blueprint
-
-1. Push the project source to a Git repository Render can access. If you are using the clean source ZIP, extract it and commit its contents at the repository root. A Render Web Service runs the Next.js server and APIs.
-2. In the Render Dashboard, choose **New → Blueprint** and connect the repository and branch that contain `render.yaml`. The Blueprint selects paid plans for a Node.js web service, PostgreSQL and Key Value in Singapore. Review the displayed cost and edit the region on all three resources together before creating them if you need a different region. [Render Blueprint guide](https://render.com/docs/infrastructure-as-code) · [Render pricing](https://render.com/pricing)
-3. Apply the Blueprint. Render provides a generated session secret and internal datastore URLs. The pre-deploy step applies migrations and seeds the catalog before the app receives traffic. Open the service’s `onrender.com` URL after the deploy succeeds. Confirm the homepage, `/api/health` and `/play/the-first-clue` load.
-4. For verified accounts, email-based password resets and starter credits, add `EMAIL_PROVIDER=resend`, `EMAIL_API_KEY` and a verified `EMAIL_FROM` in the service’s **Environment** panel. For the first admin, add `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` of at least 12 characters, redeploy, confirm sign-in and remove the two seed variables. Keep live checkout disabled until the commercial launch checks below pass.
 
 The default public URL comes from `RENDER_EXTERNAL_URL`. If you add a custom domain, set `APP_URL` to that full HTTPS URL and redeploy. The app uses this URL for account links and browser request validation. The Blueprint creates a fresh database. Migrating existing accounts, saved games, orders or balances requires a PostgreSQL backup and restore.
 
