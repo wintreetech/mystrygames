@@ -47,15 +47,15 @@ export default async function CaseDetail({ params }: { params: Promise<{ slug: s
       <div><PageHeading page eyebrow={`${info.code} · ${category?.name ?? "Case file"}`} title={info.title} copy={info.synopsis}/>
         <div className="v3-featured-facts"><span><Clock3 size={17}/>{adventure.minutes} min</span><span><Layers3 size={17}/>{info.difficulty}</span><span><Coins size={17}/>{price ? `${price} credits total` : "Free"}</span><span>Ages {info.age}+</span></div>
         <div className="actions">
-          <Link className="button" href={`/play/${slug}`}><Play size={16}/>{item.owned ? "Play Investigation" : "Play Free Introduction"}</Link>
+          <Link className="button" href={`/play/${slug}`}><Play size={16}/>{info.tier === "free" ? "Play the free case" : item.owned ? "Play this case" : "Read the free opening"}</Link>
           {user && <ActionButton path="/api/me" payload={{ action: "bookmark", slug, saved: !saved }}>{saved ? "Remove from saved cases" : "Save for later"}</ActionButton>}
         </div>
         <p className="detail-intro">{item.definition.opening}</p>
-        {!item.owned && price > 0 && <section className="subsection case-scene-prices"><h3>Scene costs</h3>
+        {!item.owned && price > 0 && <details className="subsection case-scene-prices"><summary>See what {price} credits unlock</summary>
+          <p>Each step shows its price before you unlock it. Reopening clues and retrying guesses are included.</p>
           <div className="list-panel">{adventure.costs.map((cost, index) => <div className="list-row" key={index}><span><LockKeyhole size={14}/> {stageNames[index + 1]}</span><strong>{cost} credits</strong></div>)}</div>
           <Link className="text-link" href="/credits">Explore the Credit Store</Link>
-        </section>}
-        <p className="detail-intro">Includes illustrated clues, witness interviews, and the {info.badge} completion badge.</p>
+        </details>}
       </div>
     </div>
   </div>;

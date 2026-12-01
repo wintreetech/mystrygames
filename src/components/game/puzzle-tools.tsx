@@ -9,15 +9,16 @@ type ExhibitPuzzle = GameView["puzzles"][number];
 const comparisonTypes = new Set(["Document comparison", "Evidence matching", "Contradictory statements", "Logic grid", "Map navigation", "Coordinate matching", "Pattern recognition", "Number sequence", "Symbol matching", "Color sequence", "Audio pattern"]);
 export const interactiveChoices = new Set(["Hidden object", "Image fragments", "Symbol matching", "Color sequence", "Map navigation", "Evidence matching", "Logic grid", "Coordinate matching", "Number sequence"]);
 
-export function PuzzleTools({ puzzle }: { puzzle: ExhibitPuzzle }) {
+export function PuzzleTools({ puzzle, showReferences = false }: { puzzle: ExhibitPuzzle; showReferences?: boolean }) {
   const [visible, show] = useState(false);
   const [rotation, rotate] = useState(0);
   const [reversed, flip] = useState(false);
   const cipher = puzzle.type === "Substitution cipher" ? puzzle.prompt.match(/\b[A-Z]{2,}\b/)?.[0] : "";
   const reflective = puzzle.references.map(item => item.text).join(" ").match(/\b(?:PAR|92)\b/)?.[0];
-  if (comparisonTypes.has(puzzle.type)) return <details className="puzzle-reference"><summary>Compare the related exhibits</summary>
+  const references = <details className="puzzle-reference" open={showReferences || undefined}><summary>Clues for this puzzle</summary>
     <div className="reference-grid">{puzzle.references.map(item => <div key={item.title} className="paper-clue"><strong>{item.title}</strong><p>{item.text}</p></div>)}</div>
   </details>;
+  if (comparisonTypes.has(puzzle.type)) return references;
   if (puzzle.type === "Memory sequence") return <div className="puzzle-reference">
     <button type="button" className="subtle-btn" aria-expanded={visible} onClick={() => show(!visible)}>{visible ? "Hide rehearsal notes" : "Review rehearsal notes"}</button>
     {visible && <div className="reference-grid">{puzzle.references.map(item => <p className="paper-clue" key={item.title}>{item.text}</p>)}</div>}
@@ -32,7 +33,7 @@ export function PuzzleTools({ puzzle }: { puzzle: ExhibitPuzzle }) {
   if (puzzle.type === "Geometric rotation") return <div className="rotation-tool">
     <Compass size={56} aria-hidden="true" style={{ transform: `rotate(${rotation}deg)` }}/><label>Bearing {rotation}°<input type="range" min={0} max={360} step={15} value={rotation} onChange={event => rotate(Number(event.target.value))}/></label>
   </div>;
-  return null;
+  return showReferences && puzzle.references.length ? references : null;
 }
 
 const colors = { violet: "#b693d4", grey: "#adb0b9", umber: "#a47a60", red: "#c87973", blue: "#7babcb", gold: "#d8ad63", green: "#77ae8f" } as const;

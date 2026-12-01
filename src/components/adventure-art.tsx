@@ -5,17 +5,17 @@ import { createElement, type CSSProperties } from "react";
 export const scenes: Record<string, string> = {
   "the-midnight-heist":"museum", "room-307":"hotel", "the-silent-letter":"bookshop", "the-missing-professor":"professor",
   "the-forgotten-mansion":"mansion", "operation-black-cipher":"radio", "the-last-passenger":"carriage", "the-stolen-portrait":"gallery",
-  "the-clockmakers-secret":"clock", "the-lost-expedition":"refuge", "echoes-of-tomorrow":"weather","the-hidden-library":"library",
+  "the-clockmakers-secret":"clock", "the-lost-expedition":"refuge", "echoes-of-tomorrow":"weather","the-hidden-library":"hidden-courtyard",
   "project-eclipse":"laboratory", "the-empty-safe":"vault", "the-unknown-caller":"sound","the-phantom-train":"platform",
   "secrets-beneath-cairo":"temple","the-vanishing-island":"island","the-broken-compass":"ford","the-secret-orchestra":"orchestra",
   "station-zero":"station","the-identity-puzzle":"reading-hall","the-glass-key":"optics","the-seventh-door":"cedar",
-  "the-final-archive":"/case-covers/the-silent-letter.webp","the-first-clue":"library","the-map-without-north":"island",
+  "the-final-archive":"archive-hall","the-first-clue":"library","the-map-without-north":"island",
 };
 
 export function sceneSource(slug: string, asset?: string) {
   if (asset) return `/api/media/cover/${asset}`;
   const location = scenes[slug] ?? "reading-hall";
-  return location.startsWith("/") ? location : `/adventure/scenes/${location}.webp`;
+  return `/adventure/scenes/${location}.webp`;
 }
 
 const alternateLocations: Record<string, [asset: string, name: string]> = {
@@ -44,7 +44,7 @@ export function MorganLine({ children, expression = "curious" }: { children: Rea
   return <aside className="morgan-line"><Morgan expression={expression}/><div><strong>Detective Morgan</strong><p>{children}</p></div></aside>;
 }
 
-const illustrated: Record<string, string> = { "the-midnight-heist": "heist", "room-307": "hotel", "the-silent-letter": "letter", "the-missing-professor": "professor" };
+const illustrated: Record<string, string> = { "the-first-clue": "tutorial", "the-midnight-heist": "heist", "room-307": "hotel", "the-silent-letter": "letter", "the-missing-professor": "professor" };
 const skins = ["#cb9068","#81513c","#e1a982","#ae6b51","#f1bd9b","#9a654d"];
 const textiles = ["#3f645d","#8c5254","#373d56","#a47648","#525b42","#595047","#3c6074","#9b6b75"];
 const hairs = ["#342728","#694332","#1f2a33","#423730","#a39a87","#8d4e39"];
@@ -57,9 +57,9 @@ const shapes = [
 ];
 export function WitnessPortrait({ slug, person }: { slug: string; person: { id: string; name: string; portrait?: string } }) {
   if (person.portrait) return <Image className="witness-art" src={`/api/media/cover/${person.portrait}`} alt={person.name} width={120} height={120} unoptimized/>;
-  const index = ["witness-1", "witness-2", "witness-3"].indexOf(person.id);
+  const index = ["witness-1", "witness-2", "witness-3", ...(slug === "the-midnight-heist" ? ["witness-4"] : [])].indexOf(person.id);
   const prefix = illustrated[slug];
-  if (prefix && index !== -1) return <Image className="witness-art" src={`/adventure/portraits/${prefix}-${index + 1}.webp`} alt={person.name} width={120} height={120}/>;
+  if (prefix && index !== -1) return <Image className="witness-art" src={`/adventure/portraits/${prefix}-${index + 1}.webp`} alt="" width={160} height={160}/>;
   const seed = [...person.name].reduce((sum, letter) => Math.imul(sum, 31) + letter.charCodeAt(0), 9) >>> 0;
   const hair = hairs[seed % hairs.length];
   const skin = skins[(seed >>> 3) % skins.length];

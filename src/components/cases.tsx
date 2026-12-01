@@ -16,7 +16,7 @@ export function CaseCard({ item, adventure = defaultAdventure(item.slug, item.ti
     <div className="v3-card-copy">
       <span className="v3-card-category">{category?.name}</span><h3><Link href={`/cases/${item.slug}`}>{item.title}</Link></h3><p>{item.synopsis}</p>
       <div className="v3-card-stats"><span><Clock3 size={15}/>{adventure.minutes} min</span><span><Layers3 size={15}/>{item.difficulty}</span><strong><Coins size={15}/>{cost ? `${cost} credits` : "Free"}</strong></div>
-      <div className="v3-card-action"><span>{cost ? "Free introduction" : "Full tutorial"}</span><Link className="button button-outline button-small" href={`/play/${item.slug}`}><Play size={15}/> Start Playing</Link></div>
+      <div className="v3-card-action"><span>{cost ? "Free opening" : "Complete free case"}</span><Link className="button button-outline button-small" href={`/play/${item.slug}`}><Play size={15}/> {cost ? "Read the opening" : "Play free"}</Link></div>
     </div>
   </article>;
 }

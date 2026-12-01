@@ -27,7 +27,7 @@ Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` before running `pnpm db:seed` t
 
 ## Deploy on Render
 
-Connect the project’s Git repository to Render using the [deployment guide](docs/OPERATIONS.md#deploy-on-render). The included Blueprint installs the build dependencies, runs database migrations, seeds the case catalog and starts the Next.js web service.
+Connect the project’s Git repository to Render. Set **Blueprint Path** to `render.free.yaml` for [free testing](docs/OPERATIONS.md#free-test-blueprint). The `render.yaml` Blueprint uses [paid plans](docs/OPERATIONS.md#paid-blueprint). Both install dependencies, run database migrations, seed the case catalog and start the Next.js web service.
 
 ## Routes
 

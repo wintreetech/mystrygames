@@ -80,14 +80,12 @@ export default async function Home() {
           <div className="home-hero-copy">
             <p className="home-label home-intro-label"><span aria-hidden="true" /> Interactive detective stories</p>
             <h1 id="home-title">Every mystery <em>leaves a trace.</em></h1>
-            <p className="home-lead">Walk into the scene. Follow the evidence. Decide who’s telling the truth.</p>
+            <p className="home-lead">Search a room, examine the clues, and work out what happened. Your first case is free.</p>
             <div className="home-actions">
-              <Link className="home-button home-primary" href="/play/the-first-clue"><Play size={16} fill="currentColor" /> Play the free tutorial</Link>
+              <Link className="home-button home-primary" href="/play/the-first-clue"><Play size={16} fill="currentColor" /> Play a free case</Link>
               <Link className="home-button home-secondary" href="#case-files">Browse case files</Link>
             </div>
-            {!!settings.welcome && !user && (
-              <Link className="home-welcome" href="/register"><Coins size={16} /> {settings.welcome} starter credits with an eligible verified account</Link>
-            )}
+            <p className="home-welcome"><Clock3 size={16} /> About 6 minutes · Play as a guest</p>
           </div>
           <figure className="home-scene">
             <div className="home-scene-image">
@@ -106,7 +104,7 @@ export default async function Home() {
 
       <section className="home-inner home-section" id="case-files" aria-labelledby="home-case-title">
         <div className="home-section-head">
-          <div><h2 id="home-case-title">The case files</h2><p>Pick a story. Every investigation begins with a free introduction.</p></div>
+          <div><h2 id="home-case-title">The case files</h2><p>Read any opening for free. If a story pulls you in, use credits to search the scene, question witnesses, and find out what happened.</p></div>
           <Link className="home-button home-secondary" href="/cases">Explore the full archive</Link>
         </div>
         {notice && <p className="notice">{notice}</p>}
@@ -121,7 +119,7 @@ export default async function Home() {
           <div>
             <div className="home-morgan"><Morgan expression="curious" /><span>Detective Morgan</span></div>
             <h2 id="home-practice-title">Can you spot <em>the clue?</em></h2>
-            <p>Someone left a silver pin in the reading room. Read the evidence and tell Morgan who it belongs to.</p>
+            <p>Someone moved a sealed envelope. Compare three clues and decide who had a chance to take it.</p>
             <Link className="home-utility" href="/play/the-first-clue">Play the full tutorial</Link>
           </div>
           <MiniMystery />
@@ -162,8 +160,9 @@ export default async function Home() {
             <Link className="home-utility" href="/detective-club">Explore the Detective Club</Link>
           </div></article>
           <article><Star size={25} strokeWidth={1.5} /><div>
-            <h3>Credit Store</h3><p>Choose an amount in USD or EUR to unlock paid scenes.</p>
+            <h3>Credit Store</h3><p>Credits unlock the playable steps in paid mysteries. Every case shows its total before you start.</p>
             <Link className="home-utility" href="/credits">Visit the Credit Store</Link>
+            {!!settings.welcome && !user && <p>Eligible accounts get {settings.welcome} starter credits after email verification.</p>}
           </div></article>
         </div>
       </section>

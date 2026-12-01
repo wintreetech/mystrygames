@@ -23,8 +23,8 @@ export function playTones(notes: number[]) {
   });
 }
 
-export function PuzzleForm({ item, solved, loading, onSolve }: {
-  item: GameView["puzzles"][number]; solved: boolean; loading: boolean; onSolve: (answers: string[]) => void;
+export function PuzzleForm({ item, solved, loading, onSolve, showReferences = false }: {
+  item: GameView["puzzles"][number]; solved: boolean; loading: boolean; onSolve: (answers: string[]) => void; showReferences?: boolean;
 }) {
   const [answer, setAnswer] = useState("");
   const [hint, setHint] = useState(false);
@@ -41,7 +41,7 @@ export function PuzzleForm({ item, solved, loading, onSolve }: {
         try { playTones(notes); setAudioError(false); } catch { setAudioError(true); }
       }}><Volume2 size={16}/> Play recreated tones</button>}
       {audioError && <p className="notice">Audio playback is unavailable. The transcript contains the tone order.</p>}
-      <PuzzleTools puzzle={item}/>
+      <PuzzleTools puzzle={item} showReferences={showReferences}/>
       {item.mode === "text" ? <label>Your answer<input autoComplete="off" value={answer} onChange={event => setAnswer(event.target.value)} required maxLength={200}/></label> :
         item.mode === "order" ? <Sequence value={sequence} onChange={setSequence}/> :
         interactiveChoices.has(item.type) ? <VisualChoices puzzle={item} answer={answer} onChange={setAnswer}/> :

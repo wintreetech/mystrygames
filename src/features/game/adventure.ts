@@ -77,21 +77,27 @@ export function adventureView(definition: CaseDefinition, settings: AdventureSet
   const lesson = content(definition, settings);
   const allowed = state.stage === 1 ? lesson.clues.slice(0, 2) : state.stage >= 2 ? lesson.clues : [];
   const prices = settings.costs.map((cost, index) => owned || unlocks.some(row => row.stage === index + 1) ? 0 : cost);
+  const opening = storyOpenings[definition.slug] ?? definition.opening;
   return { state, balance, free: definition.tier === "free", total: settings.costs.reduce((sum, cost) => sum + cost, 0), prices,
     spent: unlocks.reduce((sum, entry) => sum + entry.credits, 0), size: settings.size, minutes: settings.minutes,
     nextReady: nextReady(lesson, state), xp: definition.xp, badge: definition.badge,
     location: settings.location || locations[definition.slug] || definition.title,
     locationAsset: settings.locationAsset,
     clueCount: state.stage >= 2 ? lesson.clues.length : Math.min(2, lesson.clues.length),
-    scene: state.stage === 0 ? storyOpenings[definition.slug] ?? definition.opening :
+    opening,
+    scene: state.stage === 0 ? opening :
       state.stage === 2 ? definition.slug === "the-first-clue" ? "A return slip beside the shelves may tell us who was here last." : definition.chapters[1]?.scene :
         state.stage >= 4 ? definition.chapters.at(-1)?.scene : undefined,
     clues: allowed.map((item, index) => {
       const custom = settings.hotspots?.find(hotspot => hotspot.exhibit === item.id);
-      const [x, y] = definition.slug === "the-midnight-heist" && state.stage === 1 ? ([[19, 61], [81, 67]][index] ?? spots[index % spots.length]) : spots[index % spots.length];
+      const positions = definition.slug === "the-first-clue" ? [[25, 72], [47, 45], [76, 74], [72, 38], [49, 68], [88, 52]] :
+        definition.slug === "the-midnight-heist" && state.stage === 1 ? [[19, 61], [81, 67]] : spots;
+      const [x, y] = positions[index] ?? spots[index % spots.length];
       const seen = state.seen.includes(item.id);
+      const missing = item.requires.filter(id => !state.seen.includes(id));
       return { id: item.id, title: item.title, hint: item.kind, text: seen ? item.text : null, image: seen && Boolean(item.imageAsset),
-        available: item.requires.every(id => state.seen.includes(id)), x: custom?.x ?? x, y: custom?.y ?? y };
+        available: !missing.length, needs: allowed.filter(clue => missing.includes(clue.id)).map(clue => clue.title),
+        x: custom?.x ?? x, y: custom?.y ?? y };
     }),
     characters: state.stage >= 3 ? definition.characters.map(person => ({
       id: person.id, name: person.name, role: person.role, bio: person.bio, portrait: settings.portraits?.[person.id],
@@ -164,7 +170,9 @@ export function applyAdventure(definition: CaseDefinition, settings: AdventureSe
       correct = action.suspect === definition.deduction.suspect && evidence.size === definition.deduction.evidence.length &&
         definition.deduction.evidence.every(id => evidence.has(id) && state.seen.includes(id));
       if (correct) { state.finished = true; state.stage = 6; }
-      else feedback = "Take another look at the evidence from different sources. Which clues place someone at the scene and back up their account?";
+      else feedback = definition.slug === "the-first-clue" ?
+        "Try again. Look for a clue that puts someone by the bookshelf and another that says how they knew the pin was theirs." :
+        "Try again. Look for one clue that connects someone to the scene and a second clue that confirms what happened.";
       break;
     }
   }

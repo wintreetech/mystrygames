@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: mysteryvault-test
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: >-
+      pnpm install --frozen-lockfile --prod=false
+      && APP_URL="${APP_URL:-$RENDER_EXTERNAL_URL}" pnpm build
+      && pnpm db:migrate
+      && pnpm db:seed
+    startCommand: APP_URL="${APP_URL:-$RENDER_EXTERNAL_URL}" pnpm start --hostname 0.0.0.0
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24.x"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: AUTH_TRUST_HOST
+        value: "true"
+      - key: VALIDATE_PRODUCTION_ENV
+        value: "true"
+      - key: PAYMENTS_MODE
+        value: test
+      - key: ENABLE_LIVE_PAYMENTS
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mysteryvault-test-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: mysteryvault-test-limits
+          type: keyvalue
+          property: connectionString
+
+  - type: keyvalue
+    name: mysteryvault-test-limits
+    region: singapore
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: mysteryvault-test-db
+    databaseName: mysteryvault
+    region: singapore
+    plan: free
+    postgresMajorVersion: "17"
+    ipAllowList: []
