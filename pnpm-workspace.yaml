@@ -1,0 +1,6 @@
+overrides:
+  "@prisma/config>effect": 3.22.1
+peerDependencyRules:
+  allowedVersions:
+    "next-auth>nodemailer": "^10.1.4"
+    "@auth/core>nodemailer": "^10.1.4"

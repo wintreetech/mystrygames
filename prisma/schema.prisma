@@ -1,0 +1,461 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/db"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  DETECTIVE
+  ADMIN
+}
+
+enum Currency {
+  USD
+  EUR
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUND_PENDING
+  REFUNDED
+  DISPUTED
+}
+
+enum ProductKind {
+  CASE
+  COLLECTION
+  CREDITS
+}
+
+enum LedgerKind {
+  PURCHASE
+  CASE_UNLOCK
+  STAGE_UNLOCK
+  WELCOME_GRANT
+  REFUND_REVERSAL
+  ADMIN_ADJUSTMENT
+  REVERSAL
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified DateTime?
+  welcomeEligible Boolean @default(false)
+  passwordHash  String?
+  image         String?
+  role          Role     @default(DETECTIVE)
+  sessionVersion Int     @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  preference    UserPreference?
+  progress      CaseProgress[]
+  completions   CaseCompletion[]
+  entitlements  UserEntitlement[]
+  stages        CaseStageUnlock[]
+  bookmarks     SavedCase[]
+  wallet        Wallet?
+  walletTransactions WalletTransaction[]
+  orders        Order[]
+  achievements  UserAchievement[]
+  xp            XPTransaction[]
+  tour          TourProgress?
+  tickets       SupportTicket[]
+  consents      ConsentRecord[]
+  legalAcceptances LegalAcceptance[]
+}
+
+model Account {
+  id                String @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String @id
+  userId       String
+  expires      DateTime
+  user         User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  digest    String @id
+  email     String
+  purpose   String
+  expiresAt DateTime
+  @@index([email, purpose])
+}
+
+model UserPreference {
+  userId          String   @id
+  currency        Currency @default(USD)
+  marketing       Boolean  @default(false)
+  analytics       Boolean  @default(false)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Category {
+  slug        String @id
+  name        String
+  description String
+  cases       MysteryCase[]
+}
+
+model MysteryCase {
+  id                 String @id @default(cuid())
+  slug               String @unique
+  code               String @unique
+  title              String
+  categorySlug       String
+  category           Category @relation(fields: [categorySlug], references: [slug])
+  publishedVersionId String? @unique
+  publishedVersion   CaseVersion? @relation("CurrentVersion", fields: [publishedVersionId], references: [id], onDelete: SetNull)
+  versions           CaseVersion[] @relation("CaseVersions")
+  draft              Json
+  archived           Boolean @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  entitlements       UserEntitlement[]
+  stages             CaseStageUnlock[]
+  progress           CaseProgress[]
+  completions        CaseCompletion[]
+  bookmarks          SavedCase[]
+}
+
+model CaseVersion {
+  id          String @id @default(cuid())
+  caseId      String
+  version     Int
+  definition  Json
+  createdAt   DateTime @default(now())
+  mysteryCase MysteryCase @relation("CaseVersions", fields: [caseId], references: [id], onDelete: Restrict)
+  currentFor  MysteryCase? @relation("CurrentVersion")
+  progress    CaseProgress[]
+  @@unique([caseId, version])
+}
+
+model CaseProgress {
+  id           String @id @default(cuid())
+  userId       String
+  caseId       String
+  versionId    String
+  state        Json
+  adventure    Json?
+  updatedAt    DateTime @updatedAt
+  user         User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mysteryCase  MysteryCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  version      CaseVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  attempts     PuzzleAttempt[]
+  submissions  InvestigationSubmission[]
+  @@unique([userId, caseId])
+  @@index([userId, updatedAt])
+}
+
+model CaseStageUnlock {
+  id        String @id @default(cuid())
+  userId    String
+  caseId    String
+  stage     Int
+  credits   Int
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  case      MysteryCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  @@unique([userId, caseId, stage])
+  @@index([caseId])
+}
+
+model PuzzleAttempt {
+  id         String @id @default(cuid())
+  progressId String
+  puzzleId   String
+  correct    Boolean
+  createdAt  DateTime @default(now())
+  progress   CaseProgress @relation(fields: [progressId], references: [id], onDelete: Cascade)
+  @@index([progressId, puzzleId])
+}
+
+model InvestigationSubmission {
+  id         String @id @default(cuid())
+  progressId String
+  deduction  Json
+  correct    Boolean
+  createdAt  DateTime @default(now())
+  progress   CaseProgress @relation(fields: [progressId], references: [id], onDelete: Cascade)
+}
+
+model CaseCompletion {
+  id          String @id @default(cuid())
+  caseId      String
+  userId      String
+  createdAt   DateTime @default(now())
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mysteryCase MysteryCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  @@unique([userId, caseId])
+}
+
+model SavedCase {
+  userId      String
+  caseId      String
+  createdAt   DateTime @default(now())
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mysteryCase MysteryCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  @@id([userId, caseId])
+}
+
+model UserEntitlement {
+  id          String @id @default(cuid())
+  userId      String
+  caseId      String
+  orderId     String?
+  credits     Int?
+  createdAt   DateTime @default(now())
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mysteryCase MysteryCase @relation(fields: [caseId], references: [id], onDelete: Restrict)
+  order       Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  @@unique([userId, caseId])
+  @@index([orderId])
+}
+
+model Product {
+  id          String @id
+  kind        ProductKind
+  title       String
+  description String
+  caseSlugs   String[]
+  credits     Int @default(0)
+  active      Boolean @default(true)
+  prices      ProductPrice[]
+  items       OrderItem[]
+}
+
+model ProductPrice {
+  id         String @id @default(cuid())
+  productId  String
+  currency   Currency
+  amount     Int
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  updatedAt  DateTime @updatedAt
+  @@unique([productId, currency])
+}
+
+model Wallet {
+  userId    String @id
+  balance   Int @default(0)
+  updatedAt DateTime @updatedAt
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WalletTransaction {
+  id             String @id @default(cuid())
+  userId         String
+  kind           LedgerKind
+  amount         Int
+  reference      String
+  idempotencyKey String @unique
+  reason         String
+  administrator  String?
+  createdAt      DateTime @default(now())
+  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+}
+
+model Order {
+  id                String @id @default(cuid())
+  userId            String?
+  user              User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status            OrderStatus @default(PENDING)
+  currency          Currency
+  subtotal          Int
+  discount          Int @default(0)
+  tax               Int @default(0)
+  total             Int
+  country           String
+  consentAt         DateTime
+  checkoutKey       String? @unique
+  provider          String
+  providerSessionId String? @unique
+  returnPath        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  items             OrderItem[]
+  payment           Payment?
+  entitlements      UserEntitlement[]
+  refunds           Refund[]
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id          String @id @default(cuid())
+  orderId     String
+  productId   String
+  title       String
+  amount      Int
+  caseSlugs   String[]
+  credits     Int
+  order       Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  product     Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  @@index([orderId])
+}
+
+model Payment {
+  id          String @id @default(cuid())
+  orderId     String @unique
+  providerId  String @unique
+  amount      Int
+  currency    Currency
+  receiptUrl  String?
+  createdAt   DateTime @default(now())
+  order       Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+}
+
+model PaymentEvent {
+  id         String @id
+  type       String
+  orderId    String?
+  createdAt  DateTime @default(now())
+  @@index([orderId])
+}
+
+model Refund {
+  id          String @id @default(cuid())
+  orderId     String
+  status      String @default("REQUESTED")
+  reason      String
+  providerId  String? @unique
+  amount      Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  order       Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  @@index([orderId])
+}
+
+model Achievement {
+  id          String @id
+  name        String
+  description String
+  users       UserAchievement[]
+}
+
+model UserAchievement {
+  userId        String
+  achievementId String
+  createdAt     DateTime @default(now())
+  user          User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  @@id([userId, achievementId])
+}
+
+model XPTransaction {
+  id        String @id @default(cuid())
+  userId    String
+  event     String
+  amount    Int
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, event])
+}
+
+model TourProgress {
+  userId     String @id
+  step       Int
+  completed  Boolean @default(false)
+  updatedAt  DateTime @updatedAt
+  user       User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SupportTicket {
+  id        String @id @default(cuid())
+  userId    String?
+  email     String
+  subject   String
+  status    TicketStatus @default(OPEN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages  SupportMessage[]
+  @@index([userId, updatedAt])
+  @@index([status, updatedAt])
+}
+
+model SupportMessage {
+  id          String @id @default(cuid())
+  ticketId    String
+  fromSupport Boolean @default(false)
+  body        String
+  createdAt   DateTime @default(now())
+  ticket      SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+}
+
+model SiteConfiguration {
+  key       String @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model LegalDocument {
+  slug      String @id
+  title     String
+  body      String
+  approved  Boolean @default(false)
+  version   Int @default(1)
+  updatedAt DateTime @updatedAt
+}
+
+model LegalAcceptance {
+  id        String @id @default(cuid())
+  userId    String
+  document  String
+  version   Int
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, document, version])
+}
+
+model ConsentRecord {
+  id        String @id @default(cuid())
+  userId    String
+  purpose   String
+  granted   Boolean
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, purpose, createdAt])
+}
+
+model AuditLog {
+  id        String @id @default(cuid())
+  actorId   String
+  action    String
+  target    String
+  details   Json?
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}
+
+model AnalyticsEvent {
+  id         String @id @default(cuid())
+  event      String
+  caseSlug   String?
+  createdAt  DateTime @default(now())
+  @@index([event, createdAt])
+}

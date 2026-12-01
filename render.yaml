@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: mysteryvault
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    buildCommand: pnpm install --frozen-lockfile --prod=false && APP_URL="${APP_URL:-$RENDER_EXTERNAL_URL}" pnpm build
+    preDeployCommand: pnpm db:migrate && pnpm db:seed
+    startCommand: APP_URL="${APP_URL:-$RENDER_EXTERNAL_URL}" pnpm start --hostname 0.0.0.0
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24.x"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: AUTH_TRUST_HOST
+        value: "true"
+      - key: VALIDATE_PRODUCTION_ENV
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mysteryvault-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: mysteryvault-limits
+          type: keyvalue
+          property: connectionString
+
+  - type: keyvalue
+    name: mysteryvault-limits
+    region: singapore
+    plan: 256mb
+    ipAllowList: []
+
+databases:
+  - name: mysteryvault-db
+    databaseName: mysteryvault
+    region: singapore
+    plan: 0.1c-256mb
+    postgresMajorVersion: "17"
+    diskSizeGB: 1
+    ipAllowList: []

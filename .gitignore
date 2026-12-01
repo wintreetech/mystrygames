@@ -1,0 +1,13 @@
+node_modules/
+.corepack/
+.pnpm-store/
+.local-mysteryvault/
+.next/
+.env*
+!.env.example
+src/generated/
+next-env.d.ts
+*.tsbuildinfo
+playwright-report/
+test-results/
+/mysteryvault-render.zip
