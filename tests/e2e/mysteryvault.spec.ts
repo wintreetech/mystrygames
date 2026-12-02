@@ -27,32 +27,97 @@ async function sceneAction(page: Page, slug: string, action: object) {
   }, { slug, action });
 }
 
-test("illustrated homepage, archive, and theme use the redesigned navigation", async ({ page }) => {
+async function placeCard(page: Page, card: string, slot: string) {
+  await page.getByRole("button", { name: `Pick up ${card}`, exact: true }).click();
+  await page.getByRole("button", { name: `Place in ${slot}`, exact: true }).click();
+}
+
+test("the game shell connects the investigation, archive, settings and footer", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every mystery leaves a trace.");
-  await expect(page.getByText(/25 original mysteries/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Play a free case" })).toHaveAttribute("href", "/play/the-first-clue");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The First Clue");
+  await expect(page.getByText(/25 mysteries/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open full case" })).toHaveAttribute("href", "/play/the-first-clue");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Investigation", exact: true })).toHaveAttribute("aria-current", "page");
+  await header.getByText("Menu", { exact: true }).click();
+  await expect(header.getByRole("link", { name: "Credit store" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(header.getByRole("link", { name: "Credit store" })).toBeHidden();
   await page.getByRole("link", { name: "Browse case files" }).click();
   await expect(page).toHaveURL(/#case-files$/);
-  await expect(page.getByRole("region", { name: "The case files" }).getByRole("link", { name: "Play Free Introduction" })).toBeVisible();
-  const hero = page.locator(".home-night");
-  const header = page.getByRole("banner");
-  await expect(hero).toHaveCSS("background-color", "rgb(244, 245, 235)");
-  await expect(header).toHaveCSS("background-color", "rgb(245, 244, 236)");
-  await page.getByRole("button", { name: "Use dark theme" }).click();
-  await expect(hero).toHaveCSS("background-color", "rgb(14, 22, 18)");
-  await expect(header).toHaveCSS("background-color", "rgb(14, 22, 18)");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(hero).toHaveCSS("background-color", "rgb(14, 22, 18)");
+  await expect(page.getByRole("region", { name: "Case archive" }).getByRole("link", { name: "Read the free opening of The Midnight Heist" })).toBeVisible();
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "Investigation room" })).toHaveAttribute("href", "/");
+  await footer.getByText("Policies and information", { exact: true }).click();
+  await expect(footer.getByRole("link", { name: "Privacy Policy" })).toBeVisible();
+  await expect(header).toHaveCSS("background-color", "rgb(12, 20, 28)");
+  await expect(footer).toHaveCSS("background-color", "rgb(12, 20, 28)");
   await page.getByRole("button", { name: "Use light theme" }).click();
-  await expect(hero).toHaveCSS("background-color", "rgb(244, 245, 235)");
+  await expect(header).toHaveCSS("background-color", "rgb(240, 239, 232)");
+  await expect(footer).toHaveCSS("background-color", "rgb(240, 239, 232)");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Use dark theme" }).click();
+  await expect(header).toHaveCSS("background-color", "rgb(12, 20, 28)");
   await page.goto("/cases");
   await page.getByLabel("Search cases").fill("professor");
   await page.getByRole("button", { name: "Apply filters" }).click();
   await expect(page.getByRole("heading", { name: "The Missing Professor" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Room 307" })).toHaveCount(0);
   await expect(page.getByRole("img", { name: "The Missing Professor" })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await header.getByRole("link", { name: "Investigation", exact: true }).click();
+  await expect(page.locator(".opening-stage")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("the homepage clue carries into the free case and returning players resume", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Inspect the glowing note" })).toBeVisible();
+  await expect(page.getByText(/Club pin found 19:20/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Inspect Lost-property note", exact: true })).toBeVisible();
+  await page.getByText("Inspect note", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Clue added to your notes" })).toBeVisible();
+  await expect(page.getByText(/Club pin found 19:20/)).toBeVisible();
+  await expect(page.getByText("Lost-property note filed.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue investigation" })).toBeFocused();
+  await page.getByRole("button", { name: "Continue investigation" }).click();
+  await expect(page).toHaveURL(/\/play\/the-first-clue$/);
+  await expect(page.getByRole("heading", { name: "Find the remaining clues" })).toBeVisible();
+  await expect(page.getByText(/5 clues left/)).toBeVisible();
+  await page.getByText("Show all clues", { exact: true }).click();
+  await expect(page.getByRole("button", { name: /Lost-property note Filed/ })).toBeVisible();
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Inspect the note", exact: true }).click();
+  await expect(page.getByText("Pick up where you left off.")).toBeVisible();
+  await page.getByRole("button", { name: "Continue investigation" }).click();
+  await expect(page.getByRole("heading", { name: "Find the remaining clues" })).toBeVisible();
+  await expect(page.getByText(/5 clues left/)).toBeVisible();
+});
+
+test("the public guide teaches a deduction by dragging a person into the practice slot", async ({ page }) => {
+  await page.goto("/how-it-works");
+  await expect(page.getByRole("heading", { name: "Learn by investigating" })).toBeVisible();
+  const card = page.getByRole("button", { name: "Pick up Mina" });
+  const slot = page.locator(".field-slot");
+  await expect(card).toBeVisible();
+  await card.hover();
+  const source = (await card.boundingBox())!;
+  const target = (await slot.boundingBox())!;
+  await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 14 });
+  await expect(slot).toHaveAttribute("data-over", "true");
+  await page.mouse.up();
+  await expect(page.getByText(/Mina fits the timeline/)).toBeVisible();
+  await page.reload();
+  await card.focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Place in Who had the chance?" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/Mina fits the timeline/)).toBeVisible();
 });
 
 test("the money slider, shortcut buttons, numeric input, and currency update the quote", async ({ page }) => {
@@ -76,44 +141,57 @@ test("the money slider, shortcut buttons, numeric input, and currency update the
   await expect(page.getByRole("alert").filter({ hasText: "Enter an amount" })).toBeVisible();
 });
 
-test("the mobile tutorial plays from a hotspot through the illustrated reveal without an account", async ({ page }) => {
+test("the mobile tutorial uses the lens, evidence slots and a filed verdict without an account", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/tour");
   await expect(page).toHaveURL(/\/play\/the-first-clue/);
   await page.getByRole("button", { name: "Start investigating" }).click();
   await expect(page.getByRole("heading", { name: "Search the room" })).toBeFocused();
-  await expect(page.getByText("Open one clue to continue.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Find more clues" })).toBeDisabled();
-  const open = async (title: string) => {
-    await page.getByRole("button", { name: `Inspect ${title}`, exact: true }).click();
+  await page.getByRole("button", { name: "Mute sound effects" }).click();
+  await expect(page.getByRole("button", { name: "Enable sound effects" })).toBeVisible();
+  await expect(page.getByText("Tap a glow to open a clue. Drag to use the lens.")).toBeVisible();
+  const room = page.locator(".field-room-search");
+  await room.scrollIntoViewIfNeeded();
+  const roomBox = (await room.boundingBox())!;
+  const target = (await page.getByRole("button", { name: "Inspect Lost-property note" }).boundingBox())!;
+  await page.mouse.move(roomBox.x + roomBox.width * .1, roomBox.y + roomBox.height * .35);
+  await page.mouse.down();
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 13 });
+  await expect(page.getByText("Release to inspect the clue.")).toBeVisible();
+  await page.mouse.up();
+  const checkExhibit = async (title: string) => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByRole("img", { name: `Illustrated evidence: ${title}` })).toBeVisible();
     if (title === "Lost-property note" || title === "Club pin") await expect(page.locator(".evidence-object img")).toHaveAttribute("src", /^blob:/);
-    await page.getByRole("button", { name: "Close clue", exact: true }).click();
+    await page.getByRole("button", { name: "Put away clue" }).click();
   };
-  await open("Lost-property note");
-  await page.getByRole("button", { name: "Find more clues" }).click();
+  await checkExhibit("Lost-property note");
+  await expect(page.getByRole("heading", { name: "Find the remaining clues" })).toBeVisible();
+  await page.getByText("Show all clues", { exact: true }).click();
   await expect(page.getByRole("button", { name: "Locker message First open Desk log" })).toBeDisabled();
-  await page.getByRole("button", { name: "Tray chart Open clue" }).click();
-  await page.getByRole("button", { name: "Close clue", exact: true }).click();
-  for (const title of ["Club pin", "Reader card", "Desk log", "Locker message"]) await open(title);
-  await page.getByRole("button", { name: "Talk to witnesses" }).click();
+  for (const title of ["Tray chart", "Club pin", "Reader card", "Desk log", "Locker message"]) {
+    await page.getByRole("button", { name: `Inspect ${title}`, exact: true }).click();
+    await checkExhibit(title);
+  }
+  await expect(page.getByRole("heading", { name: "Interview the witnesses" })).toBeVisible();
   await page.getByRole("button", { name: /Nia Holt/ }).click();
   await page.getByRole("button", { name: "What happened?" }).click();
-  await expect(page.getByText(/I left a silver pin/)).toBeVisible();
-  await page.getByRole("button", { name: "Open the puzzle" }).click();
+  await expect(page.locator(".field-quote")).toContainText("I left a silver pin");
+  await placeCard(page, "Nia Holt’s statement", "Case file");
   await expect(page.getByRole("region", { name: "Read the first clues" }).getByText("S is silver; B is bronze; G is glass.")).toBeVisible();
-  await page.getByRole("button", { name: "S", exact: true }).click();
-  await page.getByRole("button", { name: "Submit answer" }).click();
-  await page.getByRole("button", { name: "Make your final guess" }).click();
-  await page.getByRole("button", { name: /Nia Holt/ }).click();
-  await page.getByRole("checkbox", { name: "Reader card" }).check();
-  await page.getByRole("checkbox", { name: "Locker message" }).check();
-  await page.getByRole("button", { name: "Check my guess" }).click();
+  await placeCard(page, "Silver club pin", "Tray B");
+  await expect(page.getByText(/Try another approach/)).toBeVisible();
+  await placeCard(page, "Silver club pin", "Tray S");
+  await expect(page.getByRole("heading", { name: "Build your verdict" })).toBeVisible();
+  await placeCard(page, "Nia Holt", "Who was involved?");
+  await placeCard(page, "Reader card", "Evidence 1");
+  await placeCard(page, "Locker message", "Evidence 2");
+  await placeCard(page, "Your verdict", "Case inbox");
   await expect(page.getByRole("heading", { name: "Case solved!" })).toBeVisible();
   await expect(page.getByText("Fully free case")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Case solved!" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Enable sound effects" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 

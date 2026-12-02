@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  images: { localPatterns: [
+    { pathname: "/**", search: "" },
+    { pathname: "/adventure/scenes/*.webp", search: "?v=field" },
+  ] },
   logging: { incomingRequests: { ignore: [/\/(?:verify-email|reset-password)(?:\?|$)/] } },
   outputFileTracingIncludes: { "/api/adventure/**": ["./assets/adventure/exhibits/*.webp"] },
   async headers() {

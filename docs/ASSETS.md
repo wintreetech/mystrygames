@@ -1,5 +1,33 @@
 # MysteryVault asset and licensing manifest
 
+## Nightfall opening scene
+
+The built-in OpenAI image-generation tool created the widescreen library at `public/adventure/scenes/reading-room-nightfall.webp`. The live homepage places an interactive marker over the note on the desk.
+
+> Cinematic original period mystery video game opening environment, historical scene, panoramic landscape about 3:2. An enormous 1930s private library and archive on a stormy blue night. Seen from desk height. The right two-thirds are unforgettable tactile art direction: close-up wide black walnut writing desk curves toward camera from the right, one tiny sharp pale cream paper slip centered at x=73 percent y=68 percent on the desk, completely separated from other objects so it can become the one clickable object. It is a blank folded lost property note, lit in a tight pool from a vintage brass banker lamp with a glowing rich green shade just above and to the right, a closed ledger sits far to its right. Behind the desk, monumental tall bookshelves and blackened spiral library stair wrap around a towering rain-streaked gothic window. Electric ice blue light pours through mist and cuts diagonally across the far background, amber practical lamps glimmer in the book stacks. The composition must have strong foreground perspective with rich texture, photo-real period film production, deep shadow and pristine highlights, indigo, slate, emerald and old brass. Dynamic film-noir establishing shot, immediately legible desk and note without clutter. LEFTMOST 30 percent is much darker and quiet from top to bottom, shadow of out-of-focus shelves and atmospheric dark navy, so live text can be overlaid in the game. Right 70 percent clearly detailed and brighter, readable on a phone. The note remains physically small and sharply recognizable, lamp emits no flare over it. Moody but clearly exposed, premium console video game cinematography, emotionally inviting mysterious exploration. Render only the environment with no lettering, UI, borders, watermarks, logos, people, writing or drawn markers.
+
+## Tutorial reading room
+
+The built-in OpenAI image-generation tool created the reading room used inside The First Clue. The optimized 1500 × 1000 WebP is saved at `public/adventure/scenes/reading-room-after-close.webp`. The game places evidence hotspots over objects in the scene.
+
+> Original playable mystery-game environment, realistic cinematic 3:2 landscape image. An intimate 1930s reading room after closing, seen from a standing detective's point of view, double-height wood shelves, rain outside tall windows, midnight-blue and deep forest green, with concentrated amber pools from brass reading lamps. Sharply visible, actual objects in the sharp foreground intentionally placed for clickable evidence. At x=25% y=70% of the full frame, a single pale lost-property note lies flat on a dark wooden left foreground table below a brass lamp, clearly set away from other clutter. At x=76% y=74%, a small silver leaf-shaped lapel pin lies on a closed folder on the right foreground desk. In the middle distance a wooden book return stand, open shelves and a narrow path deeper into the room. Strong balanced depth; keep the left table and note visible even with a small widescreen crop. A few shadows, but enough warm light to see the furnishings and both evidence objects quickly. Atmosphere of a serious, polished period detective videogame with a tangible photographic environment. Full-frame single scene, high local contrast and deep focus, no people, no readable lettering on the note or books, no logos, interface, targets, markers, game controls, glow circles, border or text.
+
+## Interactive investigation artwork
+
+The built-in OpenAI image-generation tool created the field office, walnut evidence table, and replacement silver pin photograph. The pin image is served through the protected clue API after discovery. Paper, pinning, discovery, and resolution sounds are synthesized in the browser.
+
+**`public/adventure/field-office.webp`**
+
+> Original photographic desktop game-launcher background for MysteryVault, a believable detective's evidence table after dark in a 1930s city archive. Wide landscape 3:2, low eye-level view across dark walnut. In RIGHT two-thirds, a glowing opal-green brass desk lamp, a vintage brass magnifying glass resting on a cream case folder, a square black-and-white portrait with an old paper clip and a long train ticket, objects physically sharp and clearly lit. Behind them on far right, shelving in dark petrol-blue, a rain streaked window reflecting amber, and an evidence wall with pinned blank scraps. LEFT 1/3 has a real dark bookcase and soft believable falloff, ample natural negative space for separately rendered live typography. Classic noir movie cinematography, palette of near-black Prussian blue, bronze, muted ash cream and one hint of rust. High legibility, local contrast, textured editorial 35mm deep focus, photographic and adult, cozy investigative atmosphere, no crime gore, no person, no watermark, no text lettering or legible labels, no border and no UI. Complete full-bleed frame, strong composition even when cropped to a 2:1 hero.
+
+**`public/adventure/evidence-table.webp`**
+
+> Cinematic photographic background texture to be the tabletop under an interactive detective's evidence board for a mystery videogame, 3:2 landscape, exact overhead view orthographic. A full frame continuous dark burl walnut polished desk surface, worn grain and faint scratch marks, amber warm light raking across upper right, left side cool shadow. Very restrained texture and strong edge-to-edge dark brown center so HTML evidence cards sit legibly on top. No existing props, objects, writing, labels, layout, panels, borders, logos or pattern repeats, no strong reflections. Real tangible adult tactile wood surface. High detail clean photographic texture.
+
+**`assets/adventure/exhibits/tutorial-pin.webp`**
+
+> Single silver club lapel pin flat on clean pale warm archival paper, photographed directly overhead with high fidelity sharp macro focus, vintage leaf-shaped reading club badge with silver metal veins and a tiny lower clasp partly visible to the side. Court exhibit product photo concept, authentic quiet metal texture, no legible lettering, branding or label, no extra object. Central frame and generous even negative space, 3:2 landscape, suitable at thumbnail size. Warm diffused window light, simple real photographed artifact, fine wear, subtle shadows. No hands and no blood.
+
 ## Homepage railway artwork
 
 The built-in OpenAI image-generation tool created the midnight platform shown on the homepage. The optimized 1500 × 1000 WebP is saved at `public/adventure/home-night-platform.webp`.
@@ -76,7 +104,7 @@ The four new witness WebPs are under `public/adventure/portraits/` at 480 × 480
 
 The built-in OpenAI image-generation tool created the original V3 raster artwork. WebP exports are stored with the project. Case-specific witness portraits outside the raster atlas and evidence without a raster image use project-authored layered SVG illustrations.
 
-- `public/adventure/morgan-hero.webp` contains the Detective Morgan museum illustration used for social sharing.
+- `public/adventure/morgan-hero.webp` contains the original Detective Morgan museum illustration.
 - `public/adventure/morgan/` contains eight expression portraits.
 - `public/adventure/scenes/` contains 31 illustrated environments. The Final Archive also uses the existing letter illustration as its cover.
 - `public/adventure/portraits/` contains 12 character portraits. Other witnesses use individual SVG portraits.

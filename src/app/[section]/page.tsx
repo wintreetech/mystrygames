@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { PageHeading, CaseSteps, FaqList } from "@/components/marketing";
+import { PageHeading, FaqList } from "@/components/marketing";
+import { MiniMystery } from "@/components/mini-mystery";
 import { pageTitle, returnPath } from "@/lib/urls";
 import { Member, memberPages } from "@/components/account-pages";
 import { AuthForm, ServiceForm } from "@/components/account-forms";
@@ -39,8 +40,14 @@ export default async function Section({ params, searchParams }: { params: Promis
   }
   if (section === "pricing") redirect("/credits");
   if (section === "discover") return <ArchivePage search={await searchParams}/>;
-  if (section === "how-it-works") return <div className="wrap page-wrap"><PageHeading page eyebrow="Investigation field guide" title="How it works" copy="Every case starts with a briefing and leads to a deduction you can support with evidence."/><CaseSteps/>
-    <div className="actions page-actions"><Link className="button" href="/tour">Start Guided Tour</Link><Link className="button button-outline" href="/play/the-first-clue">Play The First Clue</Link></div>
+  if (section === "how-it-works") return <div className="wrap page-wrap field-guide">
+    <div className="field-guide-layout">
+      <div><PageHeading page title="Learn by investigating" copy="Start with the envelope exercise. Read the two records, then move the person who fits the timeline into the open slot."/>
+        <div className="actions page-actions"><Link className="button" href="/play/the-first-clue">Play the free case</Link></div>
+        <p className="field-guide-controls">In a case, hold and move over the room to use the lens. Release when it lights up. To move evidence with the keyboard or touch, select a card, then select a highlighted slot.</p>
+      </div>
+      <MiniMystery/>
+    </div>
   </div>;
   if (section === "tour") redirect("/play/the-first-clue");
   if (section === "detective-club") return <div className="wrap page-wrap"><PageHeading page eyebrow="Your detective record" title="Detective Club" copy="Earn XP and collect badges by solving cases. Every rank is a record of your progress in the archive."/>

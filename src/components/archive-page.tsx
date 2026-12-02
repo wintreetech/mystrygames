@@ -21,7 +21,9 @@ export async function ArchivePage({ search, category }: { search: Search; catego
     (!query || `${item.title} ${item.synopsis}`.toLowerCase().includes(query.toLowerCase())));
   return <div className="wrap page-wrap v3-archive">
     {category && <Link href="/cases" className="back-link">Back to all mysteries</Link>}
-    <PageHeading page eyebrow="The MysteryVault library" title={category?.name ?? "Explore Mysteries"} copy={category?.description ?? "Pick a story that makes you curious. Every mystery begins with a free introduction."}/>
+    <div className="archive-intro"><PageHeading page title={category?.name ?? "The case archive"} copy={category?.description ?? "Browse the files by length or difficulty. Every case has a free opening."}/>
+      {!category && <Link href="/play/the-first-clue" className="button">Play the free case</Link>}
+    </div>
     <div className="category-chips" aria-label="Mystery lengths">{["All","Quick","Standard","Extended"].map(length => <Link key={length} aria-current={size === length || (!size && length === "All") ? "page" : undefined} href={`${category ? `/categories/${category.slug}` : "/cases"}${length === "All" ? "" : `?size=${length}`}`}>{length === "All" ? "All Mysteries" : `${length} Mysteries`}</Link>)}</div>
     <ArchiveFilters categories={genres} category={genre} difficulty={difficulty} size={size} query={query} path={category ? `/categories/${category.slug}` : "/cases"}/>
     <p className="result-count">{items.length} {items.length === 1 ? "case" : "cases"}</p>

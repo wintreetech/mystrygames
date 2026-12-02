@@ -90,7 +90,7 @@ export function adventureView(definition: CaseDefinition, settings: AdventureSet
         state.stage >= 4 ? definition.chapters.at(-1)?.scene : undefined,
     clues: allowed.map((item, index) => {
       const custom = settings.hotspots?.find(hotspot => hotspot.exhibit === item.id);
-      const positions = definition.slug === "the-first-clue" ? [[25, 72], [47, 45], [76, 74], [72, 38], [49, 68], [88, 52]] :
+      const positions = definition.slug === "the-first-clue" ? [[22, 71], [49, 45], [82, 69], [72, 38], [49, 65], [91, 54]] :
         definition.slug === "the-midnight-heist" && state.stage === 1 ? [[19, 61], [81, 67]] : spots;
       const [x, y] = positions[index] ?? spots[index % spots.length];
       const seen = state.seen.includes(item.id);

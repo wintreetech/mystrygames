@@ -9,13 +9,18 @@ export const scenes: Record<string, string> = {
   "project-eclipse":"laboratory", "the-empty-safe":"vault", "the-unknown-caller":"sound","the-phantom-train":"platform",
   "secrets-beneath-cairo":"temple","the-vanishing-island":"island","the-broken-compass":"ford","the-secret-orchestra":"orchestra",
   "station-zero":"station","the-identity-puzzle":"reading-hall","the-glass-key":"optics","the-seventh-door":"cedar",
-  "the-final-archive":"archive-hall","the-first-clue":"library","the-map-without-north":"island",
+  "the-final-archive":"archive-hall","the-first-clue":"reading-room-after-close","the-map-without-north":"island",
 };
 
 export function sceneSource(slug: string, asset?: string) {
   if (asset) return `/api/media/cover/${asset}`;
   const location = scenes[slug] ?? "reading-hall";
-  return `/adventure/scenes/${location}.webp`;
+  return bundledScene(location);
+}
+
+function bundledScene(location: string) {
+  // Give the restored artwork a distinct URL from the old optimized crops.
+  return `/adventure/scenes/${location}.webp?v=field`;
 }
 
 const alternateLocations: Record<string, [asset: string, name: string]> = {
@@ -30,8 +35,8 @@ const alternateLocations: Record<string, [asset: string, name: string]> = {
 export function playLocation(slug: string, stage: number, name: string, asset?: string) {
   if (asset) return { name, src: sceneSource(slug, asset) };
   const alternate = alternateLocations[slug];
-  if (alternate && stage >= 2) return { name: alternate[1], src: `/adventure/scenes/${alternate[0]}.webp` };
-  if (slug === "the-midnight-heist") return { name, src: "/adventure/scenes/museum-after-hours.webp" };
+  if (alternate && stage >= 2) return { name: alternate[1], src: bundledScene(alternate[0]) };
+  if (slug === "the-midnight-heist") return { name, src: bundledScene("museum-after-hours") };
   return { name, src: sceneSource(slug) };
 }
 

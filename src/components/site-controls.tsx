@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, Globe2, Menu, Moon, Sun } from "lucide-react";
 import type { Currency } from "@/lib/pricing";
@@ -12,18 +13,25 @@ export async function postJson(path: string, value: unknown) {
   return data;
 }
 
-export function MobileMenu({ children }: { children: React.ReactNode }) {
+export function GameNavLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const path = usePathname();
+  const active = path === href || (href !== "/" && path.startsWith(href + "/")) ||
+    (href === "/" && path.startsWith("/play/")) || (href === "/cases" && path.startsWith("/categories/"));
+  return <Link href={href} data-active={active} aria-current={path === href ? "page" : undefined}>{children}</Link>;
+}
+
+export function GameMenu({ children }: { children: React.ReactNode }) {
   const menu = useRef<HTMLDetailsElement>(null);
   const path = usePathname();
   useEffect(() => { if (menu.current) menu.current.open = false; }, [path]);
-  return <details className="mobile-nav" ref={menu} onKeyDown={event => {
+  return <details className="game-menu" ref={menu} onKeyDown={event => {
     if (event.key === "Escape" && menu.current?.open) {
       menu.current.open = false;
       menu.current.querySelector("summary")?.focus();
     }
   }}>
-    <summary aria-label="Open navigation"><Menu size={23}/></summary>
-    <nav aria-label="Mobile navigation" onClick={event => {
+    <summary aria-label="Game menu"><Menu size={19} aria-hidden="true"/><span>Menu</span></summary>
+    <nav aria-label="Game menu" onClick={event => {
       if ((event.target as Element).closest("a") && menu.current) menu.current.open = false;
     }}>{children}</nav>
   </details>;

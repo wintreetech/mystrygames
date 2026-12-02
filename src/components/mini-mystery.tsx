@@ -1,32 +1,29 @@
-"use client";
+﻿"use client";
 
+import { Clock3, FileSearch, UserRound } from "lucide-react";
 import { useState } from "react";
-import { FileSearch, Fingerprint, NotebookText } from "lucide-react";
+import { EvidenceTable } from "./game/evidence-table";
+import { useSceneSound } from "./game/scene-sound";
 
-const clues = [
-  { title: "Hall clock", icon: NotebookText, text: "The custodian saw the envelope on the desk at 18:10. By 18:15 it was gone." },
-  { title: "Door log", icon: FileSearch, text: "Mina entered the study at 18:12. Jules left at 18:05, and Ellis came in at 18:20." },
-  { title: "Wax flake", icon: Fingerprint, text: "A flake of red wax was found on Mina’s glove. The missing envelope had a red wax seal." },
-];
+const people = [
+  { id: "jules", label: "Jules", detail: "Left at 18:05" },
+  { id: "mina", label: "Mina", detail: "Entered at 18:12" },
+  { id: "ellis", label: "Ellis", detail: "Entered at 18:20" },
+].map(person => ({ ...person, group: "person", art: <UserRound size={23} strokeWidth={1.4}/> }));
 
 export function MiniMystery() {
-  const [selected, select] = useState(0);
   const [guess, setGuess] = useState("");
-  const [result, setResult] = useState("");
-  return <div className="demo-panel">
-    <div className="demo-head"><div><span className="eyebrow">Try a clue</span><h3>The Missing Envelope</h3></div><span className="file-stamp">PRACTICE FILE</span></div>
-    <div className="clue-switch" aria-label="Practice clues">{clues.map(({ title, icon: Icon }, index) => (
-      <button type="button" key={title} aria-pressed={selected === index} onClick={() => select(index)}><Icon size={17}/>{title}</button>
-    ))}</div>
-    <p className="paper-clue" aria-live="polite">{clues[selected].text}</p>
-    <form onSubmit={event => {
-      event.preventDefault();
-      setResult(guess === "Mina" ? "Correct. Mina was in the study when the envelope vanished, and the wax gives you a second clue." :
-        "Compare the time on the hall clock with the door log. Who was in the study between 18:10 and 18:15?");
-    }}>
-      <label>Who moved the envelope?<select value={guess} onChange={event => setGuess(event.target.value)} required><option value="">Choose a person</option>{["Jules","Mina","Ellis"].map(item => <option key={item}>{item}</option>)}</select></label>
-      <button className="button button-small">Check my guess</button>
-    </form>
-    {result && <p className="demo-result" role="status">{result}</p>}
+  const { playSound } = useSceneSound();
+  return <div className="field-practice" aria-label="The Missing Envelope">
+    <div className="field-challenge-copy"><h2>Who moved the envelope?</h2></div>
+    <ul className="field-reference">
+      <li><strong><Clock3 size={15} aria-hidden="true"/> Time window</strong><p>The envelope was on the desk at 18:10. It was gone by 18:15.</p></li>
+      <li><strong><FileSearch size={15} aria-hidden="true"/> Door log</strong><p>Only one person entered the room during that window. Check the time on each card.</p></li>
+    </ul>
+    <EvidenceTable cards={people} slots={[{ id: "envelope-person", label: "Who had the chance?", group: "person", value: guess }]}
+      onPlace={person => { setGuess(person); playSound(person === "mina" ? "solved" : "retry"); }}/>
+    <div className="field-result" aria-live="polite" hidden={!guess}>{guess === "mina" ?
+      "Mina fits the timeline. She entered at 18:12, while the envelope was still in the study." :
+      "Check the five minutes between 18:10 and 18:15. Move a different person into the slot."}</div>
   </div>;
 }
