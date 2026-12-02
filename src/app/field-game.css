@@ -87,6 +87,13 @@
 .field-clue-index summary, .field-hint summary { cursor: pointer; color: var(--gold-light); font-weight: 640; }
 .field-game .field-clue-index button { grid-template-columns: 19px minmax(0, 1fr); }
 .field-exhibit { --surface: #20262a; }
+@media (prefers-reduced-motion: no-preference) {
+  .field-exhibit[data-state="open"] { animation: exhibit-enter .28s ease-out both; }
+}
+@keyframes exhibit-enter {
+  from { opacity: .36; transform: translate(-50%, -46%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
 .field-game .interview-scene { grid-template-columns: minmax(0, .94fr) minmax(0, 1fr); gap: 16px; }
 .field-game .suspect-cast { padding: 0; align-items: stretch; }
 .field-game .suspect-cast button { border-radius: 4px; }

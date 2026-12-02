@@ -5,9 +5,10 @@ import { Archive, Check, Crosshair, FileText, MapPin, Play, ScanSearch, Volume2,
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AdventureView } from "@/features/game/adventure";
 import { adventureStorageKey, requestAdventure } from "./adventure-client";
+import { DossierIntro } from "./dossier-intro";
 import { useExhibitPicture } from "./exhibit-picture";
 import { SearchRoom } from "./search-room";
 import { useSceneSound } from "./scene-sound";
@@ -20,9 +21,11 @@ export function OpeningRoom({ slug, title, preview, lead }: { slug: string; titl
   const [message, setMessage] = useState("");
   const [closeView, setCloseView] = useState(false);
   const [showEvidence, setShowEvidence] = useState(false);
+  const [opened, setOpened] = useState(false);
   const pending = useRef(false);
   const nextAction = useRef<HTMLButtonElement>(null);
   const playfield = useRef<HTMLDivElement>(null);
+  const focusAfterOpen = useRef(false);
   const router = useRouter();
   const { enabled, prepare, playSound, toggleSound } = useSceneSound();
   const path = `/play/${slug}`;
@@ -34,6 +37,19 @@ export function OpeningRoom({ slug, title, preview, lead }: { slug: string; titl
   const hotspot = found ?? lead;
   const clues = resume ? [] : [artwork ? { ...hotspot, x: 55, y: 61 } : hotspot];
   const objective = resume ? "Pick up the investigation" : found ? "Note added to case file" : "Inspect the glowing note";
+
+  const openDossier = useCallback((source: "scroll" | "gesture") => {
+    focusAfterOpen.current = source === "gesture" || Boolean(document.activeElement?.closest(".dossier-intro"));
+    if (source === "gesture") playSound("paper");
+    setOpened(true);
+  }, [playSound]);
+
+  useEffect(() => {
+    if (opened && focusAfterOpen.current) {
+      focusAfterOpen.current = false;
+      playfield.current?.focus({ preventScroll: true });
+    }
+  }, [opened]);
 
   async function act(work: () => Promise<void>) {
     if (pending.current) return;
@@ -83,45 +99,49 @@ export function OpeningRoom({ slug, title, preview, lead }: { slug: string; titl
   }
 
   return <section className="opening-hero" id="investigation" aria-labelledby="home-title">
-    <div className="opening-stage" ref={playfield} tabIndex={0} role="group" aria-label="Investigation playfield"
-      onKeyDown={event => {
-        if (event.key.toLowerCase() !== "e" || event.repeat || event.ctrlKey || event.altKey || event.metaKey || busy || showEvidence) return;
-        event.preventDefault();
-        inspect();
-      }}>
-      <div className="opening-scene" data-close={closeView} data-custom={!artwork}>
-        <SearchRoom slug={slug} view={preview} stage={1} clues={clues} inspect={inspect} busy={busy}
-          artwork={artwork} leadLabel="Inspect note" artworkSizes="(max-width: 720px) 1050px, 100vw"/>
-      </div>
-      <div className="opening-reticle" aria-hidden="true"/>
-      <div className="opening-status">
-        <p className="opening-location"><MapPin size={17} aria-hidden="true"/>{preview.location}</p>
-        <p className="opening-inventory" data-found={Boolean(found)}><ScanSearch size={17} aria-hidden="true"/>
-          <span>{resume ? "Case in progress" : found ? "Clues 1 / 1" : "Clues 0 / 1"}</span>
-        </p>
-      </div>
-      <header className="opening-mission">
-        <h1 id="home-title">{title}</h1>
-      </header>
-      <div className="opening-controls">
-        <div className="opening-objective">
-          <Crosshair size={24} aria-hidden="true"/>
-          <div><p>Objective</p><h2 aria-live="polite">{busy && !showEvidence ? "Opening note…" : objective}</h2></div>
-          {!showEvidence && message && <p className="opening-message" role="alert">{message}</p>}
+    <h1 className="sr-only" id="home-title">{title}</h1>
+    <div className="opening-stage" data-open={opened}>
+      <div className="opening-play" ref={playfield} inert={!opened} tabIndex={0} role="group" aria-label="Investigation playfield"
+        onKeyDown={event => {
+          if (event.key.toLowerCase() !== "e" || event.repeat || event.ctrlKey || event.altKey || event.metaKey || busy || showEvidence) return;
+          event.preventDefault();
+          inspect();
+        }}>
+        <div className="opening-scene" data-close={closeView} data-custom={!artwork}>
+          <SearchRoom slug={slug} view={preview} stage={1} clues={clues} inspect={inspect} busy={busy}
+            artwork={artwork} leadLabel="Inspect note" artworkSizes="(max-width: 720px) 1050px, 100vw"/>
         </div>
-        <button className="opening-interact" type="button" onClick={inspect} disabled={busy} aria-keyshortcuts="E">
-          <kbd aria-hidden="true">E</kbd>{resume ? "Resume" : found ? "Read note" : "Interact"}
-        </button>
-        <div className="opening-tools">
-          {artwork && <button type="button" aria-pressed={closeView} onClick={() => setCloseView(!closeView)}>
-            {closeView ? <ZoomOut size={17} aria-hidden="true"/> : <ZoomIn size={17} aria-hidden="true"/>}
-            <span>Close-up view</span>
-          </button>}
-          <button type="button" onClick={toggleSound} aria-label={enabled ? "Mute sound effects" : "Enable sound effects"}>
-            {enabled ? <Volume2 size={17} aria-hidden="true"/> : <VolumeX size={17} aria-hidden="true"/>}<span>Sound {enabled ? "on" : "off"}</span>
+        <div className="opening-reticle" aria-hidden="true"/>
+        <div className="opening-status">
+          <p className="opening-location"><MapPin size={17} aria-hidden="true"/>{preview.location}</p>
+          <p className="opening-inventory" data-found={Boolean(found)}><ScanSearch size={17} aria-hidden="true"/>
+            <span>{resume ? "Case in progress" : found ? "Clues 1 / 1" : "Clues 0 / 1"}</span>
+          </p>
+        </div>
+        <header className="opening-mission">
+          <p aria-hidden="true">{title}</p>
+        </header>
+        <div className="opening-controls">
+          <div className="opening-objective">
+            <Crosshair size={24} aria-hidden="true"/>
+            <div><p>Objective</p><h2 aria-live="polite">{busy && !showEvidence ? "Opening note…" : objective}</h2></div>
+            {!showEvidence && message && <p className="opening-message" role="alert">{message}</p>}
+          </div>
+          <button className="opening-interact" type="button" onClick={inspect} disabled={busy} aria-keyshortcuts="E">
+            <kbd aria-hidden="true">E</kbd>{resume ? "Resume" : found ? "Read note" : "Interact"}
           </button>
+          <div className="opening-tools">
+            {artwork && <button type="button" aria-pressed={closeView} onClick={() => setCloseView(!closeView)}>
+              {closeView ? <ZoomOut size={17} aria-hidden="true"/> : <ZoomIn size={17} aria-hidden="true"/>}
+              <span>Close-up view</span>
+            </button>}
+            <button type="button" onClick={toggleSound} aria-label={enabled ? "Mute sound effects" : "Enable sound effects"}>
+              {enabled ? <Volume2 size={17} aria-hidden="true"/> : <VolumeX size={17} aria-hidden="true"/>}<span>Sound {enabled ? "on" : "off"}</span>
+            </button>
+          </div>
         </div>
       </div>
+      <DossierIntro title={title} open={opened} onOpen={openDossier}/>
     </div>
     <div className="opening-dock">
       <div className="home-inner opening-dock-inner">

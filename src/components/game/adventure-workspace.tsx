@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { BookOpen, Check, ChevronLeft, Coins, FolderOpen, HelpCircle, LockKeyhole, Search, Trophy, Volume2, VolumeX, X } from "lucide-react";
-import { motion, MotionConfig } from "motion/react";
+import { motion, MotionConfig, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -93,6 +93,7 @@ export function AdventureWorkspace({ item, initial, settings, currency }: { item
   const previousStage = useRef(initial.state.stage);
   const opener = useRef<HTMLElement | null>(null);
   const router = useRouter();
+  const reducedMotion = useReducedMotion();
   const { enabled, prepare, playSound, toggleSound } = useSceneSound();
   const stage = review ?? view.state.stage;
   const path = `/play/${item.slug}`;
@@ -232,7 +233,8 @@ export function AdventureWorkspace({ item, initial, settings, currency }: { item
     </div></div>
     <div className="wrap adventure-body">
       {!!deduction && <p className="credit-confirmation" role="status">−{deduction} credits · Step unlocked</p>}
-      <motion.div key={stage} initial={{ opacity: .85 }} animate={{ opacity: 1 }}>
+      <motion.div key={stage} initial={reducedMotion ? false : { opacity: .55, y: 10 }}
+        animate={{ opacity: 1, y: 0 }} transition={{ duration: .32, ease: "easeOut" }}>
         {stage === 0 ? <div className="adventure-intro field-briefing">
           <div className="adventure-intro-copy">
             <div className="v3-kicker">{view.free ? "Case briefing · Guest access" : "Case briefing"}</div>

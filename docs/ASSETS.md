@@ -1,5 +1,11 @@
 # MysteryVault asset and licensing manifest
 
+## Interactive case dossier cover
+
+The built-in OpenAI image-generation tool created the closed dossier at `public/adventure/case-dossier-cover.webp`. MysteryVault draws its own seal, title and controls above the artwork.
+
+> Original cinematic videogame title screen BACKGROUND photograph, 3:2 landscape. Overhead view of a closed rectangular dark teal clothbound 1930s detective case dossier lying square-on and parallel to the camera on a nearly black walnut desk. The physical case fills the central 62% of the image width and 90% of the height, centered on the x-axis, enough depth around the outside to feel real. It has a subtle embossed inset double-line frame, patinated narrow bronze corners, worn green-black linen weave and deckled dark edges, elegantly understated. The case cover's central 65% is entirely clear dark deep blue-green fabric, naturally shaded, no objects over the center, because a large live user-interface title and seal will be placed there separately. Around it at left and right edges only show tactile fragments: brass lamp glow from upper left out of frame, one curled old clipping mostly cropped and face down at lower left, a soft gold pool on the upper-right walnut, and the edge of an unlabeled ledger. Art direction is elaborate yet sparse, composition is symmetrical around the central book, no empty washed-out beige. Warm burnt gold highlights against deep charcoal and midnight teal, sharp tactile film grain, dramatic elegant crime-thriller lighting, physical believable materials. The complete image is a photographic prop setting; absolutely no text, no lettering, no people, no wax seal, no UI, no watermarks, no interface, no icons, no logos.
+
 ## Reading-room opening screen
 
 The built-in OpenAI image-generation tool created the first-person reading room at `public/adventure/scenes/reading-room-start-screen.webp`. This image is the playfield for the opening clue.

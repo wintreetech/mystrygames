@@ -12,7 +12,9 @@
   min-height: clamp(560px, calc(100svh - 124px), 820px);
   background: #08131e; color: var(--field-ink);
 }
-.opening-stage:focus-visible { outline: 2px solid var(--field-ice); outline-offset: -4px; }
+.opening-play { position: absolute; inset: 0; isolation: isolate; }
+.opening-play:focus-visible { outline: 2px solid var(--field-ice); outline-offset: -4px; }
+.opening-stage[data-open="false"] :is(.opening-status,.opening-mission,.opening-controls,.opening-reticle) { visibility: hidden; }
 .opening-scene { position: absolute; inset: 0; overflow: clip; container-type: size; }
 .opening-scene .field-room { display: contents; }
 .opening-scene .field-room .adventure-scene {
@@ -23,7 +25,7 @@
 .opening-scene .scene-art { transform-origin: 55% 61%; transition: transform .4s ease-out; }
 .opening-scene[data-close="true"] .scene-art { transform: scale(1.55); }
 .opening-scene .field-room-caption, .opening-scene .scene-label, .opening-scene .scene-shade { display: none; }
-.opening-stage::after {
+.opening-play::after {
   content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
   background:
     linear-gradient(180deg,#071320d9 0%,#07152245 28%,transparent 49%,transparent 68%,#06121bea 100%),
@@ -58,7 +60,7 @@
   position: absolute; z-index: 2; top: clamp(78px, 11.5vh, 137px); inset-inline: 14px;
   display: grid; justify-items: center; text-align: center; pointer-events: none;
 }
-.opening-mission h1 {
+.opening-mission > p {
   max-width: 20ch; color: inherit; font: 850 clamp(3.5rem, 7.4vw, 8rem)/.97 var(--body);
   letter-spacing: -.044em; text-transform: uppercase; text-wrap: balance;
   text-shadow: 0 5px 32px #030b15e0;
@@ -130,6 +132,103 @@
 .opening-action:hover { background: #ffe7b9; }
 .opening-dialog :focus-visible { outline: 2px solid #8fddf3; outline-offset: 3px; }
 .opening-message, .opening-dialog .opening-message { width: fit-content; max-width: 37ch; margin-top: 6px; padding: 4px 7px; color: #fff9ed; background: #672c23; }
+
+.dossier-intro {
+  --dossier-progress: 0;
+  position: absolute; inset: 0; z-index: 5; overflow: clip; isolation: isolate;
+  color: #fff1d5;
+}
+.dossier-art, .dossier-inscription {
+  transform: translateY(calc(var(--dossier-progress) * -28%));
+  transition: transform .34s cubic-bezier(.2,.75,.25,1), opacity .28s;
+}
+.dossier-art { position: absolute; inset: 0; z-index: -1; background: #0b1719; }
+.dossier-art img { object-fit: cover; }
+.dossier-art::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, #0715171f 0%, #06101295 100%),
+    linear-gradient(0deg, #061014de, transparent 38%);
+}
+.dossier-inscription {
+  position: absolute; inset: 21% 16px auto;
+  display: grid; justify-items: center; gap: clamp(11px, 2vw, 21px); text-align: center;
+}
+.dossier-eyebrow {
+  display: flex; align-items: center; gap: 10px; color: #f0cd94;
+  font: .84rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .15em;
+}
+.dossier-eyebrow::before, .dossier-eyebrow::after { content: ""; width: clamp(14px, 4.1vw, 67px); height: 1px; background: #d8ad74a8; }
+.dossier-title {
+  margin: 0; font: 655 clamp(4.2rem, 10vw, 10rem)/.84 var(--serif);
+  letter-spacing: -.061em; text-wrap: balance; text-shadow: 0 3px 24px #040809;
+}
+.dossier-premise {
+  margin: 0; max-width: 33ch; color: #f0ddbe; font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 460; text-shadow: 0 2px 10px #070909;
+}
+.dossier-handle {
+  position: absolute; inset: auto 14px 9%; display: grid; justify-items: center; text-align: center;
+  transform: translateY(calc(var(--dossier-progress) * 34%));
+  transition: transform .34s cubic-bezier(.2,.75,.25,1), opacity .24s;
+}
+.dossier-open {
+  display: grid; justify-items: center; gap: 10px; min-height: 44px; padding: 4px 13px;
+  color: #fff0d1; cursor: grab; touch-action: none; user-select: none;
+}
+.dossier-open:active { cursor: grabbing; }
+.dossier-seal {
+  display: grid; place-items: center; width: 79px; aspect-ratio: 1; border: 1px solid #c88f67; border-radius: 48% 50% 46% 49%;
+  color: #ffce99; background: radial-gradient(circle at 36% 26%,#ae5b40,#6b281e 58%,#461814);
+  box-shadow: inset 0 0 0 5px #481c1273, inset 0 0 0 7px #f7b0754d, 0 9px 29px #050604ba;
+  transition: scale .2s ease, filter .2s ease;
+}
+.dossier-open:hover .dossier-seal, .dossier-open:focus-visible .dossier-seal { scale: 1.065; filter: brightness(1.13); }
+.dossier-open:focus-visible { outline-color: #ffd58f; }
+.dossier-open-label {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 5px 11px;
+  background: #151917ea; border: 1px solid #ae8c58; font-size: .95rem; font-weight: 700;
+}
+.dossier-open-label svg { color: #f0c786; }
+.dossier-handle > p { margin: 2px 0 0; color: #e3ceb0; font-size: .84rem; text-shadow: 0 1px 8px #000; }
+.dossier-intro[data-dragging] :is(.dossier-art,.dossier-inscription,.dossier-handle) { transition: none; }
+.dossier-intro[data-open="true"] { pointer-events: none; visibility: hidden; transition: visibility 0s .64s; }
+.dossier-intro[data-open="true"] :is(.dossier-art,.dossier-inscription) {
+  transform: translateY(-112%); opacity: 0;
+  transition: transform .64s cubic-bezier(.27,.8,.2,1), opacity .51s .04s;
+}
+.dossier-intro[data-open="true"] .dossier-handle { transform: translateY(90%); opacity: 0; }
+
+.investigation-guide {
+  --guide-highlight: #905225;
+  padding-block: clamp(37px, 6vw, 85px);
+  background: var(--game-panel); color: var(--game-ink); border-bottom: 1px solid var(--game-line);
+}
+[data-theme="dark"] .investigation-guide { --guide-highlight: #f1bc80; }
+.investigation-guide-heading {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px;
+  margin-bottom: clamp(21px, 4vw, 45px);
+}
+.investigation-guide-heading h2 { font-size: clamp(3.2rem, 6vw, 6rem); font-weight: 585; letter-spacing: -.055em; }
+.investigation-guide-heading a { color: var(--game-muted); padding: 7px 10px; border: 1px solid var(--game-line); font-weight: 630; font-size: .88rem; }
+.investigation-guide-heading a:hover { border-color: var(--guide-highlight); color: var(--game-ink); }
+.investigation-steps {
+  position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px clamp(12px, 3.3vw, 45px);
+  padding: 0; margin: 0; list-style: none;
+}
+.investigation-steps::before {
+  content: ""; position: absolute; top: 26px; inset-inline: 26px 18%;
+  height: 1px; transform-origin: left; background: linear-gradient(90deg, var(--guide-highlight), var(--game-line));
+}
+.investigation-steps li { position: relative; min-width: 0; padding-bottom: 11px; }
+.investigation-steps li > span {
+  display: grid; place-items: center; width: 54px; aspect-ratio: 1; margin-bottom: 15px;
+  color: var(--guide-highlight); background: var(--game-shell); border: 1px solid var(--guide-highlight);
+  box-shadow: 0 0 0 6px var(--game-panel);
+}
+.investigation-steps h3 { font-size: clamp(1.75rem, 3vw, 2.9rem); letter-spacing: -.035em; }
+.investigation-steps p { margin: 7px 0 0; color: var(--game-muted); max-width: 31ch; }
+
 .home-fallback { padding-block: 55px; }
 .home-fallback .button { margin-top: 14px; }
 
@@ -166,7 +265,7 @@
   .opening-status > p { gap: 5px; min-height: 32px; padding-inline: 6px; font-size: .72rem; }
   .opening-status svg { width: 14px; }
   .opening-mission { top: 74px; }
-  .opening-mission h1 { font-size: clamp(2.45rem, 9vw, 4.4rem); }
+  .opening-mission > p { font-size: clamp(2.45rem, 9vw, 4.4rem); }
   .opening-scene .field-room-search { touch-action: pan-y; }
   .opening-controls {
     grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px;
@@ -177,6 +276,19 @@
   .opening-objective div > p { font-size: .7rem; letter-spacing: .07em; }
   .opening-tools { grid-column: 1 / -1; justify-content: center; border: 0; border-top: 1px solid var(--field-edge); padding: 2px 0 0; }
   .opening-tools button { min-height: 40px; padding-inline: 8px; }
+  .dossier-inscription { top: 20%; }
+  .dossier-title { font-size: clamp(3.85rem, 14vw, 6.4rem); }
+  .dossier-premise { max-width: 28ch; }
+  .dossier-handle { bottom: 11%; }
+  .dossier-seal { width: 68px; }
+  .dossier-seal svg { width: 42px; height: 42px; }
+  .investigation-steps { grid-template-columns: minmax(0,1fr); gap: 19px; }
+  .investigation-steps::before {
+    inset: 26px auto 34px 25px; width: 1px; height: auto; transform-origin: top;
+    background: linear-gradient(180deg, var(--guide-highlight), var(--game-line));
+  }
+  .investigation-steps li { display: grid; grid-template-columns: 54px 1fr; column-gap: 13px; }
+  .investigation-steps li > span { grid-row: span 2; margin: 0; }
 }
 @media (hover: none) {
   .opening-interact kbd { display: none; }
@@ -185,7 +297,7 @@
   .opening-status > p { padding-inline: 5px; }
   .opening-interact { padding-inline: 8px; gap: 5px; }
   .opening-interact kbd { width: 21px; height: 21px; }
-  .opening-mission h1 { font-size: clamp(2rem, 11.45vw, 2.46rem); }
+  .opening-mission > p { font-size: clamp(2rem, 11.45vw, 2.46rem); }
   .opening-dock a { padding-inline: 5px; }
 }
 @media (max-width: 470px) {
@@ -194,7 +306,33 @@
   .case-poster-copy h3 { font-size: clamp(1.6rem, 5.9vw, 2.45rem); }
   .case-poster > a { min-height: 52px; font-size: .78rem; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .opening-stage[data-open="true"] :is(.opening-status,.opening-mission,.opening-controls) {
+    animation: field-arrive .55s .15s both cubic-bezier(.2,.75,.25,1);
+  }
+  .opening-stage[data-open="true"] .opening-controls { animation-name: field-controls-arrive; }
+  .opening-dialog[data-state="open"] { animation: field-exhibit-arrive .3s both cubic-bezier(.2,.75,.25,1); }
+  @supports (animation-timeline: view()) {
+    .investigation-steps li, .case-poster {
+      animation: field-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 85%;
+    }
+    .investigation-steps::before {
+      animation: evidence-thread-x linear both; animation-timeline: view(); animation-range: entry 0% cover 43%;
+    }
+    .case-poster:focus-within { animation: none; }
+    @media (max-width: 720px) {
+      .investigation-steps::before { animation-name: evidence-thread-y; }
+    }
+  }
+}
+@keyframes field-arrive { from { opacity: .42; transform: translateY(23px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes field-controls-arrive { from { opacity: .42; transform: translate(-50%, 23px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes field-exhibit-arrive { from { opacity: .25; transform: translate(-50%, -47%) scale(.98); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes evidence-thread-x { from { transform: scaleX(.1); } to { transform: scaleX(1); } }
+@keyframes evidence-thread-y { from { transform: scaleY(.1); } to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) {
   html:has(.home-desk) { scroll-behavior: auto; }
   .case-poster-image img, .opening-scene .scene-art { transition: none; }
+  .dossier-intro[data-open] :is(.dossier-art,.dossier-inscription,.dossier-handle) { transform: none; transition: none; }
+  .dossier-intro[data-open="true"] { transition: none; }
 }

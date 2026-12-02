@@ -1,6 +1,6 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
-import { Archive, Clock3, Play, Search } from "lucide-react";
+import { Archive, Clock3, Files, MessagesSquare, Play, ScanSearch, Search } from "lucide-react";
 import { Analytics } from "@/components/analytics";
 import { sceneSource } from "@/components/adventure-art";
 import { OpeningRoom } from "@/components/game/opening-room";
@@ -13,6 +13,12 @@ import "./home.css";
 export const metadata = { alternates: { canonical: "/" } };
 
 type HomeCase = Awaited<ReturnType<typeof listCases>>[number];
+
+const investigationSteps = [
+  { title: "Search the scene", copy: "Inspect marked objects and save the clues you find.", Icon: ScanSearch },
+  { title: "Talk to a witness", copy: "Ask what happened and compare the answer with your evidence.", Icon: MessagesSquare },
+  { title: "Make a deduction", copy: "Connect the clues and file your verdict.", Icon: Files },
+];
 
 function InvestigationCard({ item }: { item: HomeCase }) {
   const asset = item.coverAsset ?? item.adventure.locationAsset;
@@ -44,6 +50,22 @@ export default async function Home() {
     {tutorial && preview && lead ?
       <OpeningRoom slug={tutorial.item.definition.slug} title={tutorial.item.definition.title} preview={preview} lead={lead}/> :
       <section className="home-inner home-fallback"><h1>MysteryVault</h1><Link href="#case-files" className="button">Browse case files</Link></section>}
+
+    <section className="investigation-guide" aria-labelledby="investigation-guide-title">
+      <div className="home-inner">
+        <div className="investigation-guide-heading">
+          <h2 id="investigation-guide-title">How to play</h2>
+          <Link href="/how-it-works">Practice the controls</Link>
+        </div>
+        <ol className="investigation-steps">
+          {investigationSteps.map(({ title, copy, Icon }) => <li key={title}>
+            <span><Icon size={24} aria-hidden="true"/></span>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+          </li>)}
+        </ol>
+      </div>
+    </section>
 
     <section id="case-files" aria-labelledby="home-case-title" className="home-inner case-menu">
       <div className="case-menu-heading">

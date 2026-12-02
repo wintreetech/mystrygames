@@ -35,6 +35,10 @@ async function placeCard(page: Page, card: string, slot: string) {
 test("the game shell connects the investigation, archive, settings and footer", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The First Clue");
+  await expect(page.getByRole("button", { name: "Open case file" })).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 180, behavior: "instant" }));
+  await expect(page.getByRole("heading", { name: "Inspect the glowing note" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How to play" })).toBeAttached();
   await expect(page.getByText(/25 mysteries/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Open full case" })).toHaveAttribute("href", "/play/the-first-clue");
   const header = page.getByRole("banner");
@@ -74,6 +78,12 @@ test("the game shell connects the investigation, archive, settings and footer", 
 test("the homepage clue carries into the free case and returning players resume", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 840 });
   await page.goto("/");
+  const seal = page.getByRole("button", { name: "Open case file" });
+  const box = (await seal.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 36);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + 119, { steps: 8 });
+  await page.mouse.up();
   await expect(page.getByRole("heading", { name: "Inspect the glowing note" })).toBeVisible();
   await expect(page.getByText(/Club pin found 19:20/)).toHaveCount(0);
   const zoom = page.getByRole("button", { name: "Close-up view" });
@@ -107,6 +117,7 @@ test("the homepage clue carries into the free case and returning players resume"
   await expect(page.getByRole("button", { name: /Lost-property note Filed/ })).toBeVisible();
 
   await page.goto("/");
+  await page.getByRole("button", { name: "Open case file" }).press("Enter");
   await page.getByRole("button", { name: "Inspect Lost-property note", exact: true }).click();
   await expect(page.getByText("Pick up where you left off.")).toBeVisible();
   await page.getByRole("button", { name: "Continue investigation" }).click();
