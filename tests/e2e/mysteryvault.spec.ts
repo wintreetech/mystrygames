@@ -76,11 +76,28 @@ test("the homepage clue carries into the free case and returning players resume"
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Inspect the glowing note" })).toBeVisible();
   await expect(page.getByText(/Club pin found 19:20/)).toHaveCount(0);
+  const zoom = page.getByRole("button", { name: "Close-up view" });
+  const scene = page.locator(".opening-scene img");
+  const overviewWidth = await scene.evaluate(image => image.getBoundingClientRect().width);
+  await expect(zoom).toHaveAttribute("aria-pressed", "false");
+  await zoom.click();
+  await expect(zoom).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => scene.evaluate(image => image.getBoundingClientRect().width)).toBeGreaterThan(overviewWidth * 1.4);
   await expect(page.getByRole("button", { name: "Inspect Lost-property note", exact: true })).toBeVisible();
   await page.getByText("Inspect note", { exact: true }).click();
+  const note = page.getByRole("dialog", { name: "Clue added to your notes" });
+  await expect(note).toBeVisible();
   await expect(page.getByRole("heading", { name: "Clue added to your notes" })).toBeVisible();
   await expect(page.getByText(/Club pin found 19:20/)).toBeVisible();
   await expect(page.getByText("Lost-property note filed.", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(note).toBeHidden();
+  const marker = page.getByRole("button", { name: "Inspect Lost-property note", exact: true });
+  await expect(marker).toBeFocused();
+  const playfield = page.getByRole("group", { name: "Investigation playfield" });
+  await playfield.focus();
+  await page.keyboard.press("e");
+  await expect(note).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue investigation" })).toBeFocused();
   await page.getByRole("button", { name: "Continue investigation" }).click();
   await expect(page).toHaveURL(/\/play\/the-first-clue$/);
@@ -90,7 +107,7 @@ test("the homepage clue carries into the free case and returning players resume"
   await expect(page.getByRole("button", { name: /Lost-property note Filed/ })).toBeVisible();
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Inspect the note", exact: true }).click();
+  await page.getByRole("button", { name: "Inspect Lost-property note", exact: true }).click();
   await expect(page.getByText("Pick up where you left off.")).toBeVisible();
   await page.getByRole("button", { name: "Continue investigation" }).click();
   await expect(page.getByRole("heading", { name: "Find the remaining clues" })).toBeVisible();

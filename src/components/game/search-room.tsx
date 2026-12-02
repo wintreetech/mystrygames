@@ -9,9 +9,9 @@ import { playLocation } from "../adventure-art";
 type Clue = AdventureView["clues"][number];
 type Lens = { x: number; y: number; target?: Clue };
 
-export function SearchRoom({ slug, view, stage, clues = [], inspect, busy, leadLabel, artwork, introduction = "Tap a glow to open a clue. Drag to use the lens." }: {
+export function SearchRoom({ slug, view, stage, clues = [], inspect, busy, leadLabel, artwork, artworkSizes, introduction = "Tap a glow to open a clue. Drag to use the lens." }: {
   slug: string; view: AdventureView; stage: number; clues?: Clue[]; inspect: (clue: Clue) => void; busy: boolean; leadLabel?: string; introduction?: string;
-  artwork?: string;
+  artwork?: string; artworkSizes?: string;
 }) {
   const { name, src } = playLocation(slug, stage, view.location, view.locationAsset);
   const art = useRef<HTMLImageElement>(null);
@@ -36,9 +36,10 @@ export function SearchRoom({ slug, view, stage, clues = [], inspect, busy, leadL
     const picture = art.current;
     const context = glass.current?.getContext("2d");
     if (picture?.complete && picture.naturalWidth && context) {
-      const scale = Math.max(width / picture.naturalWidth, height / picture.naturalHeight);
-      const sourceX = (x + (picture.naturalWidth * scale - width) / 2) / scale;
-      const sourceY = (y + (picture.naturalHeight * scale - height) / 2) / scale;
+      const frame = picture.getBoundingClientRect();
+      const scale = Math.max(frame.width / picture.naturalWidth, frame.height / picture.naturalHeight);
+      const sourceX = (left + x - frame.left + (picture.naturalWidth * scale - frame.width) / 2) / scale;
+      const sourceY = (top + y - frame.top + (picture.naturalHeight * scale - frame.height) / 2) / scale;
       const area = 54 / scale;
       context.clearRect(0, 0, 240, 240);
       context.drawImage(picture, sourceX - area / 2, sourceY - area / 2, area, area, 0, 0, 240, 240);
@@ -69,7 +70,7 @@ export function SearchRoom({ slug, view, stage, clues = [], inspect, busy, leadL
       onPointerCancel={event => lowerLens(event, false)}
       onLostPointerCapture={event => lowerLens(event, false)}>
       <Image ref={art} className="scene-art" src={artwork ?? src} alt={name} fill
-        sizes={artwork ? "(max-width: 680px) 570px, 100vw" : search ? "(max-width: 820px) 94vw, 1024px" : "(max-width: 600px) 92vw, 680px"}
+        sizes={artworkSizes ?? (search ? "(max-width: 820px) 94vw, 1024px" : "(max-width: 600px) 92vw, 680px")}
         draggable={false} loading="eager" fetchPriority={leadLabel ? "high" : undefined} unoptimized={Boolean(view.locationAsset)}/>
       <div className="scene-shade"/>
       <div className="scene-label"><MapPin size={15} aria-hidden="true"/>{name}</div>
